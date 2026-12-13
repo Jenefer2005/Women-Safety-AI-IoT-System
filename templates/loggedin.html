@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Women Safety Monitoring</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --surface2: #f8fafc;
+            --text: #182230;
+            --muted: #758195;
+            --border: #e8edf3;
+            --sidebar: #101c2e;
+            --sidebar-text: #a9b7ca;
+            --primary: #16a6a1;
+            --primary-light: #e5f7f5;
+            --danger: #e65363;
+            --warning: #e7a23b;
+            --success: #1caa78;
+            --shadow: 0 5px 24px rgba(20, 40, 70, .055);
+        }
+
+        body.dark {
+            --bg: #0c1422;
+            --surface: #152235;
+            --surface2: #1b2b40;
+            --text: #e9f0f8;
+            --muted: #9aabc0;
+            --border: #293b52;
+            --sidebar: #08111e;
+            --sidebar-text: #a9b7ca;
+            --primary-light: #173c42;
+            --shadow: 0 5px 24px rgba(0,0,0,.15);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            transition: background .2s, color .2s;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: var(--sidebar);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 30px;
+            color: white;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #16b8ad, #087d91);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: .4px;
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: #9aadc2;
+            letter-spacing: 1.3px;
+        }
+
+        .nav-label {
+            color: #64758b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 12px 12px 8px;
+        }
+
+        .side-link {
+            color: var(--sidebar-text);
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .side-link i {
+            width: 18px;
+            text-align: center;
+        }
+
+        .side-link:hover,
+        .side-link.active {
+            background: rgba(22, 166, 161, .17);
+            color: #50d5ca;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .sidebar-note {
+            background: rgba(255,255,255,.06);
+            padding: 15px;
+            border-radius: 12px;
+            color: #a9b7ca;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 27px 32px 40px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 27px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 750;
+            margin: 0;
+            letter-spacing: -.5px;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 39px;
+            height: 39px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+
+        .profile-chip {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 5px 12px 5px 5px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: var(--surface);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .profile-avatar {
+            height: 29px;
+            width: 29px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: white;
+            background: #178f96;
+        }
+
+        .status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 19px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 13px;
+            margin-bottom: 23px;
+            box-shadow: var(--shadow);
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-symbol {
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .status-heading {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .status-description {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .status-pill {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .6px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: #e7f7ef;
+            color: #178653;
+        }
+
+        .status-pill.offline {
+            background: #fff0ed;
+            color: #d45b4f;
+        }
+
+        .status-pill.demo {
+            background: #fff4df;
+            color: #a56a0d;
+        }
+
+        .section-heading {
+            font-size: 15px;
+            font-weight: 750;
+            margin: 25px 0 14px;
+        }
+
+        .section-caption {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: -9px;
+            margin-bottom: 15px;
+        }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .sensor-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .sensor-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sensor-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            font-size: 16px;
+        }
+
+        .heart-icon { color: #e65c75; background: #fff0f3; }
+        .oxygen-icon { color: #3989d9; background: #edf5ff; }
+        .temp-icon { color: #df9636; background: #fff6e8; }
+        .motion-icon { color: #8a69d5; background: #f3efff; }
+
+        .sensor-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 14px;
+        }
+
+        .sensor-value {
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 5px;
+            letter-spacing: -.8px;
+        }
+
+        .sensor-unit {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .sensor-footer {
+            margin-top: 10px;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .mini-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-right: 5px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 17px;
+            margin-top: 18px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 19px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .panel-subtitle {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .small-tag {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 10px;
+        }
+
+        .chart-container {
+            height: 230px;
+            position: relative;
+        }
+
+        .ai-panel {
+            background: linear-gradient(145deg, #102d42, #124b56);
+            color: white;
+            border: none;
+        }
+
+        .ai-panel .panel-title { color: white; }
+        .ai-panel .panel-subtitle { color: #b0ced2; }
+
+        .ai-status {
+            border-radius: 10px;
+            padding: 13px;
+            background: rgba(255,255,255,.09);
+            margin-top: 13px;
+        }
+
+        .ai-status-label {
+            color: #b0ced2;
+            font-size: 10px;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .ai-status-value {
+            font-size: 19px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        .ai-description {
+            font-size: 11px;
+            line-height: 1.6;
+            color: #c5dce0;
+            margin-top: 13px;
+        }
+
+        .assessment {
+            border-radius: 11px;
+            padding: 13px;
+            margin-top: 13px;
+            background: rgba(255,255,255,.08);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .assessment strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .assessment.safe { border-left: 3px solid #39d69d; }
+        .assessment.warning { border-left: 3px solid #ffc45a; }
+        .assessment.danger { border-left: 3px solid #ff7180; }
+
+        .lower-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 17px;
+            margin-top: 18px;
+        }
+
+        .health-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .health-item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .health-name {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .health-state {
+            font-size: 9px;
+            font-weight: 700;
+            border-radius: 20px;
+            padding: 5px 7px;
+            background: #e7f7ef;
+            color: #178653;
+        }
+
+        .health-state.bad {
+            background: #fff0ed;
+            color: #d45b4f;
+        }
+
+        .health-state.unknown {
+            background: #fff4df;
+            color: #a56a0d;
+        }
+
+        #map {
+            height: 275px;
+            width: 100%;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        .map-info {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        .sos-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            box-shadow: var(--shadow);
+            margin-top: 18px;
+        }
+
+        .sos-heading {
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .sos-description {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .sos-button {
+            background: #e64c5b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 23px;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: .4px;
+            box-shadow: 0 5px 15px rgba(230,76,91,.22);
+        }
+
+        .sos-button:hover {
+            background: #cf3546;
+            color: white;
+        }
+
+        .safety-state {
+            font-size: 11px;
+            color: var(--success);
+            font-weight: 700;
+            margin-top: 7px;
+        }
+
+        .form-control {
+            background: var(--surface2);
+            color: var(--text);
+            border-color: var(--border);
+            font-size: 12px;
+        }
+
+        .form-control:focus {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(22,166,161,.12);
+        }
+
+        .btn-primary-custom {
+            background: var(--primary);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .btn-primary-custom:hover {
+            background: #108b87;
+            color: white;
+        }
+
+        .table {
+            color: var(--text);
+            font-size: 11px;
+            margin: 0;
+            vertical-align: middle;
+        }
+
+        .table th {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            border-bottom-color: var(--border);
+            background: var(--surface2);
+            padding: 12px;
+        }
+
+        .table td {
+            border-bottom-color: var(--border);
+            padding: 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .event-badge {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 5px 8px;
+            font-size: 9px;
+            font-weight: 700;
+            background: #fff0ed;
+            color: #d45b4f;
+        }
+
+        .resolve-btn {
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 10px;
+        }
+
+        .contact-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .contact-card:last-child { border-bottom: 0; }
+
+        .contact-avatar {
+            height: 34px;
+            width: 34px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+        }
+
+        .contact-name {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .contact-phone {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .delete-contact {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 22px 10px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 28px;
+        }
+
+        .mobile-menu {
+            display: none;
+        }
+
+        body.dark .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text);
+        }
+
+        body.dark .table > :not(caption) > * > * {
+            background: transparent;
+            color: var(--text);
+        }
+
+        body.dark .leaflet-container {
+            background: #17273b;
+        }
+
+        @media (max-width: 1100px) {
+            .sensor-grid { grid-template-columns: repeat(2, 1fr); }
+            .two-column, .lower-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s;
+            }
+
+            .sidebar.open { transform: translateX(0); }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 15px 30px;
+            }
+
+            .mobile-menu { display: grid; }
+
+            .page-title { font-size: 20px; }
+
+            .profile-chip span { display: none; }
+
+            .status-banner { align-items: flex-start; }
+            .status-pill { white-space: nowrap; }
+
+            .sensor-grid { gap: 10px; }
+            .sensor-card { padding: 13px; }
+            .sensor-value { font-size: 23px; }
+
+            .sos-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .sos-button { width: 100%; }
+        }
+
+        @media (max-width: 420px) {
+            .sensor-grid { grid-template-columns: 1fr 1fr; }
+            .health-list { grid-template-columns: 1fr; }
+            .topbar { align-items: flex-start; }
+            .top-actions { gap: 5px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-shield-heart"></i>
+        </div>
+        <div>
+            <div class="brand-name">SafePulse</div>
+            <div class="brand-sub">WOMEN'S SAFETY SYSTEM</div>
+        </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <a href="#dashboard" class="side-link active">
+        <i class="fa-solid fa-grid-2"></i> Dashboard
+    </a>
+
+    <a href="#monitoring" class="side-link">
+        <i class="fa-solid fa-heart-pulse"></i> Live Monitoring
+    </a>
+
+    <a href="#ai-analysis" class="side-link">
+        <i class="fa-solid fa-brain"></i> AI Analysis
+    </a>
+
+    <a href="#gps-section" class="side-link">
+        <i class="fa-solid fa-location-dot"></i> GPS Tracking
+    </a>
+
+    <a href="#alerts-section" class="side-link">
+        <i class="fa-solid fa-bell"></i> Emergency Alerts
+    </a>
+
+    <div class="nav-label">MANAGEMENT</div>
+
+    <a href="#contacts-section" class="side-link">
+        <i class="fa-solid fa-users"></i> Guardian Contacts
+    </a>
+
+    <a href="{{ url_for('profile') }}" class="side-link">
+        <i class="fa-solid fa-user"></i> My Profile
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="side-link">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-note">
+            <i class="fa-solid fa-shield-halved me-1"></i>
+            <strong>SafePulse Protection</strong>
+            <br>
+            AI-assisted monitoring and emergency alert support.
+        </div>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main" id="dashboard">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <button class="icon-btn mobile-menu" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <h1 class="page-title">Monitoring Dashboard</h1>
+                <div class="page-subtitle">
+                    Welcome back. Here's your safety overview.
+                </div>
+            </div>
+
+        </div>
+
+        <div class="top-actions">
+
+            <button class="icon-btn" onclick="toggleTheme()" title="Change theme">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+
+            <div class="profile-chip">
+                <div class="profile-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <span>My Account</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DEVICE STATUS -->
+    <div class="status-banner">
+
+        <div class="status-left">
+
+            <div class="status-symbol">
+                <i class="fa-solid fa-microchip"></i>
+            </div>
+
+            <div>
+                <div class="status-heading">Wearable Device Status</div>
+                <div class="status-description" id="deviceDescription">
+                    Waiting for sensor data...
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-end">
+            <div class="status-pill offline" id="deviceBadge">
+                CHECKING
+            </div>
+            <div class="status-description mt-2" id="lastUpdated">
+                Last updated: --
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- SENSOR MONITORING -->
+    <section id="monitoring">
+
+        <h2 class="section-heading">Live Health Monitoring</h2>
+        <div class="section-caption">
+            Sensor readings received from the wearable monitoring system.
+        </div>
+
+        <div class="sensor-grid">
+
+            <div class="sensor-card">
+                <div class="sensor-top">
+                    <div class="sensor-icon heart-icon">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <i class="fa-solid fa-ellipsis text-secondary"></i>
+                </div>
+
+                <div class="sensor-label">Heart Rate</div>
+
+                <div class="sensor-value">
+                    <span id="heartRate">--</span>
+                    <span class="sensor-unit">BPM</span>
+                </div>
+
+                <div class="sensor-footer">
+                    <span class="mini-dot"></span>
+                    <span id="heartStatus">Waiting for data</span>
+                </div>
+            </div>
+
+
+            <div class="sensor-card">
+                <div class="sensor-top">
+                    <div class="sensor-icon oxygen-icon">
+                        <i class="fa-solid fa-lungs"></i>
+                    </div>
+                    <i class="fa-solid fa-ellipsis text-secondary"></i>
+                </div>
+
+                <div class="sensor-label">Blood Oxygen (SpO₂)</div>
+
+                <div class="sensor-value">
+                    <span id="oxygen">--</span>
+                    <span class="sensor-unit">%</span>
+                </div>
+
+                <div class="sensor-footer">
+                    <span class="mini-dot"></span>
+                    <span id="oxygenStatus">Waiting for data</span>
+                </div>
+            </div>
+
+
+            <div class="sensor-card">
+                <div class="sensor-top">
+                    <div class="sensor-icon temp-icon">
+                        <i class="fa-solid fa-temperature-half"></i>
+                    </div>
+                    <i class="fa-solid fa-ellipsis text-secondary"></i>
+                </div>
+
+                <div class="sensor-label">Temperature</div>
+
+                <div class="sensor-value">
+                    <span id="temperature">--</span>
+                    <span class="sensor-unit">°C</span>
+                </div>
+
+                <div class="sensor-footer">
+                    <span class="mini-dot"></span>
+                    <span id="temperatureStatus">Waiting for data</span>
+                </div>
+            </div>
+
+
+            <div class="sensor-card">
+                <div class="sensor-top">
+                    <div class="sensor-icon motion-icon">
+                        <i class="fa-solid fa-person-falling"></i>
+                    </div>
+                    <i class="fa-solid fa-ellipsis text-secondary"></i>
+                </div>
+
+                <div class="sensor-label">Motion / Acceleration</div>
+
+                <div class="sensor-value">
+                    <span id="motion">--</span>
+                    <span class="sensor-unit">m/s²</span>
+                </div>
+
+                <div class="sensor-footer">
+                    <span class="mini-dot"></span>
+                    <span id="motionStatus">Waiting for data</span>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CHARTS AND AI -->
+    <div class="two-column">
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Health Trends</h3>
+                    <div class="panel-subtitle">
+                        Recent readings from the monitoring system
+                    </div>
+                </div>
+
+                <span class="small-tag">
+                    <i class="fa-solid fa-chart-line me-1"></i> Analytics
+                </span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="heartChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <section class="panel ai-panel" id="ai-analysis">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-brain me-2"></i>
+                        AI Risk Analysis
+                    </h3>
+                    <div class="panel-subtitle">
+                        Isolation Forest anomaly detection
+                    </div>
+                </div>
+
+                <i class="fa-solid fa-shield-halved fa-xl"></i>
+            </div>
+
+            <div class="ai-status">
+
+                <div class="ai-status-label">AI Model Assessment</div>
+
+                <div class="ai-status-value" id="aiStatus">
+                    Awaiting Analysis
+                </div>
+
+                <div class="ai-description" id="aiDescription">
+                    AI analysis will be displayed when sensor readings are available.
+                </div>
+
+            </div>
+
+            <div class="assessment safe" id="emergencyAssessment">
+
+                <strong id="assessmentTitle">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    Emergency Assessment
+                </strong>
+
+                <span id="assessmentMessage">
+                    Waiting for sensor readings.
+                </span>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ADDITIONAL CHARTS -->
+    <h2 class="section-heading">Sensor Analytics</h2>
+
+    <div class="two-column">
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Blood Oxygen Trend</h3>
+                    <div class="panel-subtitle">SpO₂ readings over time</div>
+                </div>
+                <span class="small-tag">SpO₂</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="oxygenChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Temperature Trend</h3>
+                    <div class="panel-subtitle">Temperature readings over time</div>
+                </div>
+                <span class="small-tag">Temperature</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="temperatureChart"></canvas>
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- SENSOR HEALTH AND GPS -->
+    <div class="lower-grid">
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Sensor Health</h3>
+                    <div class="panel-subtitle">
+                        Connectivity and sensor availability
+                    </div>
+                </div>
+                <i class="fa-solid fa-microchip text-secondary"></i>
+            </div>
+
+            <div class="health-list">
+
+                <div class="health-item">
+                    <span class="health-name">
+                        <i class="fa-solid fa-heart me-2 text-danger"></i>
+                        Heart Rate Sensor
+                    </span>
+                    <span class="health-state unknown" id="healthHeart">Unknown</span>
+                </div>
+
+                <div class="health-item">
+                    <span class="health-name">
+                        <i class="fa-solid fa-lungs me-2 text-primary"></i>
+                        SpO₂ Sensor
+                    </span>
+                    <span class="health-state unknown" id="healthOxygen">Unknown</span>
+                </div>
+
+                <div class="health-item">
+                    <span class="health-name">
+                        <i class="fa-solid fa-temperature-half me-2 text-warning"></i>
+                        Temperature
+                    </span>
+                    <span class="health-state unknown" id="healthTemperature">Unknown</span>
+                </div>
+
+                <div class="health-item">
+                    <span class="health-name">
+                        <i class="fa-solid fa-person-falling me-2"></i>
+                        Motion Sensor
+                    </span>
+                    <span class="health-state unknown" id="healthMotion">Unknown</span>
+                </div>
+
+                <div class="health-item">
+                    <span class="health-name">
+                        <i class="fa-solid fa-location-dot me-2 text-success"></i>
+                        GPS Module
+                    </span>
+                    <span class="health-state unknown" id="healthGps">Unknown</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="panel" id="gps-section">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">GPS Location Tracking</h3>
+                    <div class="panel-subtitle">
+                        Last available device location
+                    </div>
+                </div>
+
+                <i class="fa-solid fa-location-dot text-danger"></i>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="map-info" id="gpsCoordinates">
+                Location unavailable. Waiting for GPS data.
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- SOS SECTION -->
+    <section class="sos-panel">
+
+        <div>
+            <div class="sos-heading">
+                <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>
+                Emergency Assistance
+            </div>
+
+            <div class="sos-description">
+                Press the SOS button to register an emergency alert on the dashboard.
+            </div>
+
+            <div class="safety-state" id="safetyStatus">
+                <i class="fa-solid fa-shield-halved me-1"></i>
+                Checking safety status...
+            </div>
+        </div>
+
+        <button class="sos-button" onclick="triggerSOS()">
+            <i class="fa-solid fa-bell me-2"></i>
+            SEND SOS ALERT
+        </button>
+
+    </section>
+
+
+    <!-- GUARDIAN CONTACTS -->
+    <section class="panel mt-4" id="contacts-section">
+
+        <div class="panel-header">
+            <div>
+                <h3 class="panel-title">Guardian Contacts</h3>
+                <div class="panel-subtitle">
+                    Manage your emergency contacts
+                </div>
+            </div>
+
+            <i class="fa-solid fa-users text-secondary"></i>
+        </div>
+
+        <form id="contactForm" class="row g-2 mb-3">
+
+            <div class="col-md-5">
+                <input type="text" id="contactName" class="form-control"
+                       placeholder="Contact name" required>
+            </div>
+
+            <div class="col-md-5">
+                <input type="tel" id="contactPhone" class="form-control"
+                       placeholder="Phone number" required>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn-primary-custom">
+                    <i class="fa-solid fa-plus me-1"></i> Add
+                </button>
+            </div>
+
+        </form>
+
+        <div id="contactsList">
+            <div class="empty-state">Loading emergency contacts...</div>
+        </div>
+
+    </section>
+
+
+    <!-- ALERT HISTORY -->
+    <section class="panel mt-4" id="alerts-section">
+
+        <div class="panel-header">
+            <div>
+                <h3 class="panel-title">Emergency Alert History</h3>
+                <div class="panel-subtitle">
+                    Recorded emergency events and their status
+                </div>
+            </div>
+
+            <span class="small-tag">
+                <i class="fa-solid fa-clock me-1"></i> Alert Records
+            </span>
+        </div>
+
+        <div class="table-wrap">
+
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>ALERT TYPE</th>
+                        <th>TIME</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+
+                <tbody id="alertsTable">
+
+                    <tr>
+                        <td colspan="4" class="text-center text-secondary">
+                            Loading alert history...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <div class="footer">
+        SafePulse — AI-Integrated IoT Wearable System for Women's Safety
+        <br>
+        Intelligent Monitoring | Emergency Alerts | Location Tracking
+    </div>
+
+</main>
+
+
+<script>
+
+    // ----------------------------------------
+    // GLOBAL VARIABLES
+    // ----------------------------------------
+
+    let heartChart = null;
+    let oxygenChart = null;
+    let temperatureChart = null;
+
+    let map = null;
+    let mapMarker = null;
+
+    let latestLatitude = null;
+    let latestLongitude = null;
+
+
+    // ----------------------------------------
+    // THEME
+    // ----------------------------------------
+
+    function toggleTheme() {
+
+        document.body.classList.toggle("dark");
+
+        const dark = document.body.classList.contains("dark");
+
+        document.getElementById("themeIcon").className =
+            dark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+
+        localStorage.setItem("safepulse-theme", dark ? "dark" : "light");
+
+        updateChartTheme();
+    }
+
+
+    function updateChartTheme() {
+
+        const color = getComputedStyle(document.body)
+            .getPropertyValue("--muted").trim();
+
+        [heartChart, oxygenChart, temperatureChart].forEach(chart => {
+
+            if (!chart) return;
+
+            chart.options.scales.x.ticks.color = color;
+            chart.options.scales.y.ticks.color = color;
+            chart.options.scales.x.grid.color =
+                "rgba(130,150,170,0.12)";
+            chart.options.scales.y.grid.color =
+                "rgba(130,150,170,0.12)";
+
+            chart.update();
+
+        });
+    }
+
+
+    if (localStorage.getItem("safepulse-theme") === "dark") {
+
+        document.body.classList.add("dark");
+
+        document.getElementById("themeIcon").className =
+            "fa-solid fa-sun";
+
+    }
+
+
+    // ----------------------------------------
+    // MOBILE SIDEBAR
+    // ----------------------------------------
+
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+
+
+    document.querySelectorAll(".side-link").forEach(link => {
+
+        link.addEventListener("click", function() {
+
+            document.querySelectorAll(".side-link").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            document.getElementById("sidebar").classList.remove("open");
+
+        });
+
+    });
+
+
+    // ----------------------------------------
+    // CHART CREATION
+    // ----------------------------------------
+
+    function createChart(canvasId, label, color) {
+
+        const ctx = document.getElementById(canvasId);
+
+        return new Chart(ctx, {
+
+            type: "line",
+
+            data: {
+                labels: [],
+                datasets: [{
+                    label: label,
+                    data: [],
+                    borderColor: color,
+                    backgroundColor: color + "20",
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 2,
+                    pointHoverRadius: 5
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+
+                    x: {
+                        ticks: {
+                            color: "#758195",
+                            maxTicksLimit: 6,
+                            font: { size: 9 }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        ticks: {
+                            color: "#758195",
+                            font: { size: 9 }
+                        },
+                        grid: {
+                            color: "rgba(130,150,170,0.12)"
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    heartChart = createChart(
+        "heartChart",
+        "Heart Rate",
+        "#e65c75"
+    );
+
+    oxygenChart = createChart(
+        "oxygenChart",
+        "SpO₂",
+        "#3989d9"
+    );
+
+    temperatureChart = createChart(
+        "temperatureChart",
+        "Temperature",
+        "#df9636"
+    );
+
+
+    // ----------------------------------------
+    // VALUE VALIDATION
+    // ----------------------------------------
+
+    function validSensorValue(value, min, max) {
+
+        if (value === null || value === undefined || value === "") {
+            return false;
+        }
+
+        const number = Number(value);
+
+        return Number.isFinite(number) &&
+               number >= min &&
+               number <= max;
+    }
+
+
+    function latestValidValue(values, min, max) {
+
+        if (!Array.isArray(values)) return null;
+
+        for (let i = values.length - 1; i >= 0; i--) {
+
+            if (validSensorValue(values[i], min, max)) {
+                return Number(values[i]);
+            }
+
+        }
+
+        return null;
+    }
+
+
+    function chartValues(values, min, max) {
+
+        if (!Array.isArray(values)) return [];
+
+        return values.map(value => {
+
+            if (validSensorValue(value, min, max)) {
+                return Number(value);
+            }
+
+            return null;
+
+        });
+
+    }
+
+
+    function displayValue(value, decimals = 1) {
+
+        if (value === null || value === undefined) return "--";
+
+        return Number(value).toFixed(decimals);
+    }
+
+
+    function formatDate(value) {
+
+        if (!value) return "--";
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) return value;
+
+        return date.toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+    }
+
+
+    function setHealth(id, state) {
+
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        element.className = "health-state";
+
+        if (state === true || state === "Connected" || state === "Available") {
+
+            element.textContent = "Available";
+
+        } else if (state === false || state === "Disconnected" || state === "Unavailable") {
+
+            element.textContent = "Unavailable";
+            element.classList.add("bad");
+
+        } else {
+
+            element.textContent = "Unknown";
+            element.classList.add("unknown");
+
+        }
+
+    }
+
+
+    // ----------------------------------------
+    // DEVICE STATUS
+    // ----------------------------------------
+
+    function updateDeviceStatus(data) {
+
+        const badge = document.getElementById("deviceBadge");
+        const description = document.getElementById("deviceDescription");
+
+        const demoMode = data.demo_mode === true;
+
+        const deviceStatus = String(data.device_status || "").toLowerCase();
+
+        const connected =
+            deviceStatus.includes("connected") ||
+            deviceStatus.includes("online");
+
+        if (demoMode) {
+
+            badge.textContent = "DEMO MODE";
+            badge.className = "status-pill demo";
+
+            description.textContent =
+                "Displaying simulated demonstration data.";
+
+        } else if (connected) {
+
+            badge.textContent = "DEVICE CONNECTED";
+            badge.className = "status-pill";
+
+            description.textContent =
+                "Wearable device is reporting sensor data.";
+
+        } else {
+
+            badge.textContent = "DEVICE OFFLINE";
+            badge.className = "status-pill offline";
+
+            description.textContent =
+                "No recent device connection detected.";
+
+        }
+
+        document.getElementById("lastUpdated").textContent =
+            "Last updated: " + new Date().toLocaleTimeString("en-IN");
+
+    }
+
+
+    // ----------------------------------------
+    // SENSOR HEALTH
+    // ----------------------------------------
+
+    function showSensorHealth(health) {
+
+        if (!health) return;
+
+        setHealth(
+            "healthHeart",
+            health.heart_rate
+        );
+
+        setHealth(
+            "healthOxygen",
+            health.oxygen
+        );
+
+        setHealth(
+            "healthTemperature",
+            health.temperature
+        );
+
+        setHealth(
+            "healthMotion",
+            health.motion
+        );
+
+        setHealth(
+            "healthGps",
+            health.gps
+        );
+
+    }
+
+
+    // ----------------------------------------
+    // AI STATUS
+    // ----------------------------------------
+
+    function showAIStatus(data) {
+
+        const aiStatus = document.getElementById("aiStatus");
+        const aiDescription = document.getElementById("aiDescription");
+
+        aiStatus.textContent =
+            data.ai_status || "Awaiting Analysis";
+
+        aiDescription.textContent =
+            data.ai_description ||
+            "The AI model analyses available sensor parameters to identify unusual patterns. This is an experimental system, not a medical diagnosis.";
+
+    }
+
+
+    // ----------------------------------------
+    // EMERGENCY ASSESSMENT
+    // ----------------------------------------
+
+    function showEmergencyAssessment(assessment) {
+
+        const box = document.getElementById("emergencyAssessment");
+
+        const title = document.getElementById("assessmentTitle");
+
+        const message = document.getElementById("assessmentMessage");
+
+        box.className = "assessment";
+
+        if (!assessment) {
+
+            title.textContent = "Emergency Assessment";
+
+            message.textContent =
+                "Assessment information is not currently available.";
+
+            box.classList.add("safe");
+
+            return;
+
+        }
+
+        const emergency = assessment.emergency === true;
+
+        const status = String(
+            assessment.status || ""
+        ).toLowerCase();
+
+        if (emergency || status.includes("emergency")) {
+
+            box.classList.add("danger");
+
+            title.innerHTML =
+                '<i class="fa-solid fa-triangle-exclamation me-1"></i> Emergency Warning';
+
+        } else if (
+            status.includes("warning") ||
+            status.includes("abnormal") ||
+            status.includes("insufficient") ||
+            status.includes("stale")
+        ) {
+
+            box.classList.add("warning");
+
+            title.innerHTML =
+                '<i class="fa-solid fa-circle-exclamation me-1"></i> Attention Required';
+
+        } else {
+
+            box.classList.add("safe");
+
+            title.innerHTML =
+                '<i class="fa-solid fa-circle-check me-1"></i> Assessment';
+
+        }
+
+        message.textContent =
+            assessment.message || assessment.status || "Assessment completed.";
+
+    }
+
+
+    // ----------------------------------------
+    // GPS MAP
+    // ----------------------------------------
+
+    function initializeMap() {
+
+        if (map) return;
+
+        map = L.map("map").setView([20.5937, 78.9629], 4);
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
+
+    }
+
+
+    function showMap(latitude, longitude) {
+
+        initializeMap();
+
+        const gpsText = document.getElementById("gpsCoordinates");
+
+        if (
+            latitude === null ||
+            longitude === null ||
+            latitude === undefined ||
+            longitude === undefined ||
+            !Number.isFinite(Number(latitude)) ||
+            !Number.isFinite(Number(longitude)) ||
+            (Number(latitude) === 0 && Number(longitude) === 0)
+        ) {
+
+            gpsText.textContent =
+                "GPS location unavailable. Waiting for valid coordinates.";
+
+            return;
+
+        }
+
+        latestLatitude = Number(latitude);
+        latestLongitude = Number(longitude);
+
+        const position = [
+            latestLatitude,
+            latestLongitude
+        ];
+
+        if (mapMarker) {
+
+            mapMarker.setLatLng(position);
+
+        } else {
+
+            mapMarker = L.marker(position).addTo(map);
+
+            mapMarker.bindPopup("Wearable Device Location");
+
+        }
+
+        map.setView(position, 15);
+
+        gpsText.textContent =
+            "Latitude: " + latestLatitude.toFixed(6) +
+            " | Longitude: " + latestLongitude.toFixed(6);
+
+    }
+
+
+    // ----------------------------------------
+    // UPDATE SENSOR CARDS
+    // ----------------------------------------
+
+    function updateSensorCards(data) {
+
+        const heart = latestValidValue(
+            data.heart_rate, 30, 220
+        );
+
+        const oxygenValue = latestValidValue(
+            data.oxygen_level, 50, 100
+        );
+
+        const temp = latestValidValue(
+            data.temperature, 0, 85
+        );
+
+        const motionValue = latestValidValue(
+            data.motion, 0, 100
+        );
+
+        document.getElementById("heartRate").textContent =
+            displayValue(heart, 0);
+
+        document.getElementById("oxygen").textContent =
+            displayValue(oxygenValue, 1);
+
+        document.getElementById("temperature").textContent =
+            displayValue(temp, 1);
+
+        document.getElementById("motion").textContent =
+            displayValue(motionValue, 2);
+
+
+        document.getElementById("heartStatus").textContent =
+            heart === null ? "No valid reading" : "Reading available";
+
+        document.getElementById("oxygenStatus").textContent =
+            oxygenValue === null ? "No valid reading" : "Reading available";
+
+        document.getElementById("temperatureStatus").textContent =
+            temp === null ? "No valid reading" : "Reading available";
+
+        document.getElementById("motionStatus").textContent =
+            motionValue === null ? "No valid reading" : "Reading available";
+
+    }
+
+
+    // ----------------------------------------
+    // UPDATE CHARTS
+    // ----------------------------------------
+
+    function updateCharts(data) {
+
+        const labels = Array.isArray(data.timestamp)
+            ? data.timestamp.map(formatDate)
+            : [];
+
+        const heartValues = chartValues(
+            data.heart_rate, 30, 220
+        );
+
+        const oxygenValues = chartValues(
+            data.oxygen_level, 50, 100
+        );
+
+        const temperatureValues = chartValues(
+            data.temperature, 0, 85
+        );
+
+        heartChart.data.labels = labels;
+        heartChart.data.datasets[0].data = heartValues;
+        heartChart.update();
+
+        oxygenChart.data.labels = labels;
+        oxygenChart.data.datasets[0].data = oxygenValues;
+        oxygenChart.update();
+
+        temperatureChart.data.labels = labels;
+        temperatureChart.data.datasets[0].data = temperatureValues;
+        temperatureChart.update();
+
+    }
+
+
+    // ----------------------------------------
+    // FETCH SENSOR DATA
+    // ----------------------------------------
+
+    async function fetchSensorData() {
+
+        try {
+
+            const response = await fetch("/sensor_data", {
+                cache: "no-store"
+            });
+
+            if (response.status === 401) {
+
+                window.location.href = "/login";
+
+                return;
+
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to fetch sensor data");
+            }
+
+            const data = await response.json();
+
+            if (data.error) {
+
+                console.warn(data.error);
+
+                document.getElementById("deviceDescription").textContent =
+                    data.error;
+
+                return;
+
+            }
+
+            updateDeviceStatus(data);
+
+            updateSensorCards(data);
+
+            updateCharts(data);
+
+            showAIStatus(data);
+
+            showEmergencyAssessment(
+                data.emergency_assessment
+            );
+
+            showSensorHealth(
+                data.sensor_health
+            );
+
+            showMap(
+                data.latitude,
+                data.longitude
+            );
+
+        } catch (error) {
+
+            console.error("Sensor data error:", error);
+
+            document.getElementById("deviceBadge").textContent =
+                "CONNECTION ERROR";
+
+            document.getElementById("deviceBadge").className =
+                "status-pill offline";
+
+            document.getElementById("deviceDescription").textContent =
+                "Unable to retrieve sensor readings.";
+
+        }
+
+    }
+
+
+    // ----------------------------------------
+    // SAFETY STATUS
+    // ----------------------------------------
+
+    async function loadSafetyStatus() {
+
+        try {
+
+            const response = await fetch("/api/safety_status");
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            const status = document.getElementById("safetyStatus");
+
+            if (
+                data.active_alerts > 0 ||
+                data.status === "EMERGENCY"
+            ) {
+
+                status.innerHTML =
+                    '<i class="fa-solid fa-triangle-exclamation me-1"></i> Active emergency alert detected';
+
+                status.style.color = "#e65363";
+
+            } else {
+
+                status.innerHTML =
+                    '<i class="fa-solid fa-shield-halved me-1"></i> No active emergency alerts';
+
+                status.style.color = "#1caa78";
+
+            }
+
+        } catch (error) {
+
+            console.error("Safety status error:", error);
+
+        }
+
+    }
+
+
+    // ----------------------------------------
+    // MANUAL SOS
+    // ----------------------------------------
+
+    async function triggerSOS() {
+
+        const confirmed = confirm(
+            "Are you sure you want to register an SOS emergency alert?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            const response = await fetch("/api/sos", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    latitude: latestLatitude,
+                    longitude: latestLongitude
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                alert(data.error || "Unable to register SOS alert.");
+
+                return;
+
+            }
+
+            alert(
+                data.message ||
+                "SOS alert registered on the dashboard."
+            );
+
+            loadSafetyStatus();
+            loadAlerts();
+
+        } catch (error) {
+
+            console.error("SOS error:", error);
+
+            alert("Unable to connect to the server.");
+
+        }
+
+    }
+
+
+    // ----------------------------------------
+    // CONTACTS
+    // ----------------------------------------
+
+    async function loadContacts() {
+
+        try {
+
+            const response = await fetch("/api/contacts");
+
+            if (!response.ok) {
+                throw new Error("Unable to load contacts");
+            }
+
+            const data = await response.json();
+
+            const contacts = Array.isArray(data)
+                ? data
+                : (data.contacts || []);
+
+            const container = document.getElementById("contactsList");
+
+            container.innerHTML = "";
+
+            if (contacts.length === 0) {
+
+                container.innerHTML =
+                    '<div class="empty-state">No guardian contacts added yet.</div>';
+
+                return;
+
+            }
+
+            contacts.forEach(contact => {
+
+                const id = contact.id;
+
+                const name = contact.name || "Guardian";
+
+                const phone = contact.phone || "";
+
+                const card = document.createElement("div");
+
+                card.className = "contact-card";
+
+                const left = document.createElement("div");
+
+                left.className = "d-flex align-items-center gap-3";
+
+                const avatar = document.createElement("div");
+
+                avatar.className = "contact-avatar";
+
+                avatar.innerHTML =
+                    '<i class="fa-solid fa-user"></i>';
+
+                const details = document.createElement("div");
+
+                const contactName = document.createElement("div");
+
+                contactName.className = "contact-name";
+
+                contactName.textContent = name;
+
+                const contactPhone = document.createElement("div");
+
+                contactPhone.className = "contact-phone";
+
+                contactPhone.textContent = phone;
+
+                details.appendChild(contactName);
+
+                details.appendChild(contactPhone);
+
+                left.appendChild(avatar);
+
+                left.appendChild(details);
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.className = "delete-contact";
+
+                deleteButton.innerHTML =
+                    '<i class="fa-solid fa-trash"></i>';
+
+                deleteButton.onclick = () => deleteContact(id);
+
+                card.appendChild(left);
+
+                card.appendChild(deleteButton);
+
+                container.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            console.error("Contacts error:", error);
+
+            document.getElementById("contactsList").innerHTML =
+                '<div class="empty-state">Unable to load contacts.</div>';
+
+        }
+
+    }
+
+
+    document.getElementById("contactForm").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("contactName").value.trim();
+
+            const phone = document.getElementById("contactPhone").value.trim();
+
+            if (!name || !phone) return;
+
+            try {
+
+                const response = await fetch("/api/contacts", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        name: name,
+                        phone: phone
+                    })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    alert(data.error || "Unable to add contact.");
+
+                    return;
+
+                }
+
+                document.getElementById("contactForm").reset();
+
+                loadContacts();
+
+                alert(data.message || "Contact added successfully.");
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert("Unable to add contact.");
+
+            }
+
+        }
+    );
+
+
+    async function deleteContact(id) {
+
+        if (!confirm("Delete this emergency contact?")) return;
+
+        try {
+
+            const response = await fetch(
+                `/api/contacts/${id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                alert(data.error || "Unable to delete contact.");
+
+                return;
+
+            }
+
+            loadContacts();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Unable to delete contact.");
+
+        }
+
+    }
+
+
+    // ----------------------------------------
+    // ALERT HISTORY
+    // ----------------------------------------
+
+    async function loadAlerts() {
+
+        try {
+
+            const response = await fetch("/api/alerts");
+
+            if (!response.ok) {
+                throw new Error("Unable to load alerts");
+            }
+
+            const data = await response.json();
+
+            const alerts = Array.isArray(data)
+                ? data
+                : (data.alerts || []);
+
+            const table = document.getElementById("alertsTable");
+
+            table.innerHTML = "";
+
+            if (alerts.length === 0) {
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-secondary">
+                            No emergency alerts recorded.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+            alerts.forEach(alert => {
+
+                const row = document.createElement("tr");
+
+                const type = document.createElement("td");
+
+                type.textContent =
+                    alert.alert_type ||
+                    alert.type ||
+                    alert.message ||
+                    "Emergency Alert";
+
+                const time = document.createElement("td");
+
+                time.textContent = formatDate(
+                    alert.created_at || alert.timestamp
+                );
+
+                const status = document.createElement("td");
+
+                const badge = document.createElement("span");
+
+                badge.className = "event-badge";
+
+                badge.textContent = alert.status || "ACTIVE";
+
+                if (
+                    String(alert.status || "").toUpperCase() === "RESOLVED"
+                ) {
+
+                    badge.style.background = "#e7f7ef";
+
+                    badge.style.color = "#178653";
+
+                }
+
+                status.appendChild(badge);
+
+                const action = document.createElement("td");
+
+                const isResolved =
+                    String(alert.status || "").toUpperCase() === "RESOLVED";
+
+                if (!isResolved) {
+
+                    const button = document.createElement("button");
+
+                    button.className = "resolve-btn";
+
+                    button.textContent = "Resolve";
+
+                    button.onclick = () => resolveAlert(alert.id);
+
+                    action.appendChild(button);
+
+                } else {
+
+                    action.textContent = "Completed";
+
+                }
+
+                row.appendChild(type);
+
+                row.appendChild(time);
+
+                row.appendChild(status);
+
+                row.appendChild(action);
+
+                table.appendChild(row);
+
+            });
+
+        } catch (error) {
+
+            console.error("Alert history error:", error);
+
+            document.getElementById("alertsTable").innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center text-secondary">
+                        Unable to load alert history.
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+    async function resolveAlert(id) {
+
+        if (!confirm("Mark this alert as resolved?")) return;
+
+        try {
+
+            const response = await fetch(
+                `/api/alerts/${id}/resolve`,
+                {
+                    method: "POST"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                alert(data.error || "Unable to resolve alert.");
+
+                return;
+
+            }
+
+            loadAlerts();
+
+            loadSafetyStatus();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Unable to resolve alert.");
+
+        }
+
+    }
+
+
+    // ----------------------------------------
+    // INITIALIZATION
+    // ----------------------------------------
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+        initializeMap();
+
+        fetchSensorData();
+
+        loadSafetyStatus();
+
+        loadContacts();
+
+        loadAlerts();
+
+        // Refresh sensor readings every 10 seconds.
+        setInterval(fetchSensorData, 10000);
+
+        // Refresh safety status every 5 seconds.
+        setInterval(loadSafetyStatus, 5000);
+
+        // Refresh guardian contacts every 30 seconds.
+        setInterval(loadContacts, 30000);
+
+        // Refresh alert history every 15 seconds.
+        setInterval(loadAlerts, 15000);
+
+    });
+
+</script>
+
+</body>
+</html>
